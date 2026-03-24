@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Video Downloader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1f1f1f;
+      --primary: #ff0000;
+      --primary-hover: #cc0000;
+      --text: #ffffff;
+      --text-secondary: #aaaaaa;
+      --border: #333333;
+      --success: #2ecc71;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .logo svg {
+      width: 48px;
+      height: 48px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--text-secondary);
+    }
+
+    button {
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #444;
+    }
+
+    .video-info {
+      display: none;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .video-info.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .video-preview {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .thumbnail {
+      width: 200px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .video-details h2 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .video-meta {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .video-description {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-top: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .format-section {
+      margin-bottom: 20px;
+    }
+
+    .format-section label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .download-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .btn-download {
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-download .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-container {
+      display: none;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .progress-container.visible {
+      display: flex;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-width: 45px;
+      text-align: right;
+    }
+
+    .error-message {
+      background: rgba(231, 76, 60, 0.1);
+      border: 1px solid rgba(231, 76, 60, 0.3);
+      color: #e74c3c;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    @media (max-width: 640px) {
+      .video-preview {
+        flex-direction: column;
+      }
+      
+      .thumbnail {
+        width: 100%;
+        height: 180px;
+      }
+
+      .input-group {
+        flex-direction: column;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/>
+        </svg>
+        <h1>YouTube Downloader</h1>
+      </div>
+      <p class="subtitle">Download videos in HD quality</p>
+    </header>
+
+    <main class="card">
+      <div class="input-group">
+        <div class="input-wrapper">
+          <input type="text" id="urlInput" placeholder="Paste YouTube URL here..." />
+        </div>
+        <button class="btn-primary" id="getInfoBtn">Get Video Info</button>
+      </div>
+
+      <div class="error-message" id="errorMessage"></div>
+
+      <div class="video-info" id="videoInfo">
+        <div class="video-preview">
+          <img class="thumbnail" id="thumbnail" src="" alt="Video thumbnail" />
+          <div class="video-details">
+            <h2 id="videoTitle"></h2>
+            <p class="video-meta" id="videoMeta"></p>
+            <p class="video-description" id="videoDescription"></p>
+          </div>
+        </div>
+
+        <div class="format-section">
+          <label for="formatSelect">Select Quality</label>
+          <select id="formatSelect"></select>
+        </div>
+
+        <div class="download-section">
+          <button class="btn-primary btn-download" id="downloadBtn">
+            <span id="btnText">Download Video</span>
+          </button>
+          
+          <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="progress-text" id="progressText">0%</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 YouTube Downloader</p>
+    </footer>
+  </div>
+
+  <script>
+    const urlInput = document.getElementById('urlInput');
+    const getInfoBtn = document.getElementById('getInfoBtn');
+    const videoInfo = document.getElementById('videoInfo');
+    const errorMessage = document.getElementById('errorMessage');
+    const thumbnail = document.getElementById('thumbnail');
+    const videoTitle = document.getElementById('videoTitle');
+    const videoMeta = document.getElementById('videoMeta');
+    const videoDescription = document.getElementById('videoDescription');
+    const formatSelect = document.getElementById('formatSelect');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const btnText = document.getElementById('btnText');
+
+    let currentUrl = '';
+
+    function showError(msg) {
+      errorMessage.textContent = msg;
+      errorMessage.classList.add('visible');
+      setTimeout(() => errorMessage.classList.remove('visible'), 5000);
+    }
+
+    function formatDuration(seconds) {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function formatFilesize(bytes) {
+      if (!bytes) return 'Unknown size';
+      const mb = bytes / (1024 * 1024);
+      if (mb > 1024) return `${(mb / 1024).toFixed(1)} GB`;
+      return `${mb.toFixed(1)} MB`;
+    }
+
+    getInfoBtn.addEventListener('click', async () => {
+      const url = urlInput.value.trim();
+      if (!url) return showError('Please enter a YouTube URL');
+      
+      currentUrl = url;
+      getInfoBtn.disabled = true;
+      getInfoBtn.textContent = 'Loading...';
+      videoInfo.classList.remove('visible');
+
+      try {
+        const res = await fetch('/api/info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await res.json();
+        
+        if (!res.ok) throw new Error(data.error || 'Failed to get video info');
+
+        thumbnail.src = data.thumbnail;
+        videoTitle.textContent = data.title;
+        videoMeta.textContent = `${data.channel} • ${formatDuration(data.duration)}`;
+        videoDescription.textContent = data.description || '';
+
+        formatSelect.innerHTML = '';
+        data.formats.forEach(fmt => {
+          const option = document.createElement('option');
+          option.value = fmt.format_id;
+          const sizeInfo = fmt.filesize ? ` (${formatFilesize(fmt.filesize)})` : '';
+          option.textContent = fmt.label + sizeInfo;
+          formatSelect.appendChild(option);
+        });
+
+        videoInfo.classList.add('visible');
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        getInfoBtn.disabled = false;
+        getInfoBtn.textContent = 'Get Video Info';
+      }
+    });
+
+    downloadBtn.addEventListener('click', async () => {
+      if (!currentUrl) return;
+      
+      const format_id = formatSelect.value;
+      
+      downloadBtn.disabled = true;
+      btnText.innerHTML = '<div class="spinner"></div> Downloading...';
+      progressContainer.classList.add('visible');
+      progressFill.style.width = '50%';
+      progressText.textContent = '50%';
+
+      try {
+        const response = await fetch('/api/download', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: currentUrl, format_id })
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || 'Download failed');
+        }
+
+        const blob = await response.blob();
+        const contentDisposition = response.headers.get('Content-Disposition');
+        let filename = 'video.mp4';
+        if (contentDisposition) {
+          const match = contentDisposition.match(/filename="?([^";\n]+)"?/);
+          if (match) filename = match[1];
+        }
+
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        window.URL.revokeObjectURL(url);
+
+        progressFill.style.width = '100%';
+        progressText.textContent = 'Done!';
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        downloadBtn.disabled = false;
+        btnText.textContent = 'Download Video';
+        setTimeout(() => {
+          progressContainer.classList.remove('visible');
+        }, 2000);
+      }
+    });
+
+    urlInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') getInfoBtn.click();
+    });
+  </script>
+</body>
+</html>
